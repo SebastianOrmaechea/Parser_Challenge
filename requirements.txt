@@ -1,0 +1,24 @@
+# ── Core API ──────────────────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9        # required for UploadFile support in FastAPI
+
+# ── Validation & Settings ─────────────────────────────────────────────────
+pydantic>=2.7.0
+pydantic-settings>=2.3.0       # for BaseSettings + .env loading
+
+# ── GCP / Vertex AI ───────────────────────────────────────────────────────
+google-cloud-aiplatform>=1.52.0   # Vertex AI SDK (includes GenerativeModel)
+google-cloud-bigquery>=3.20.0
+google-cloud-secret-manager>=2.20.0
+
+# ── PDF extraction ─────────────────────────────────────────────────────────
+pymupdf>=1.24.0                # fitz – fast, no external dependencies
+
+# ── UI (optional) ─────────────────────────────────────────────────────────
+streamlit>=1.34.0
+requests>=2.31.0               # used by the Streamlit client
+
+# ── Dev / testing ─────────────────────────────────────────────────────────
+pytest>=8.2.0
+httpx>=0.27.0                  # async test client for FastAPI
