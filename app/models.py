@@ -54,7 +54,9 @@ class DocumentData(BaseModel):
         """Return a JSON Schema dict suitable for Gemini's response_schema."""
         schema = cls.model_json_schema()
         # Flatten $defs so Gemini can handle it without recursion issues
-        return _inline_refs(schema, schema.get("$defs", {}))
+        inlined = _inline_refs(schema, schema.get("$defs", {}))
+        # Vertex AI doesn't support exclusiveMinimum/exclusiveMaximum
+        return _strip_unsupported(inlined)
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +75,16 @@ class ParseResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def _strip_unsupported(obj: Any) -> Any:
+    """Remove JSON Schema fields not supported by Vertex AI."""
+    unsupported = {"exclusiveMinimum", "exclusiveMaximum"}
+    if isinstance(obj, dict):
+        return {k: _strip_unsupported(v) for k, v in obj.items() if k not in unsupported}
+    if isinstance(obj, list):
+        return [_strip_unsupported(i) for i in obj]
+    return obj
+
 
 def _inline_refs(obj: Any, defs: dict) -> Any:
     """Recursively replace $ref pointers with their inline definition."""
